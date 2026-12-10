@@ -1,0 +1,57 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:6f1a2c3d-4e5f-4a6b-8c9d-0e1f2a3b4c5d",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-01T09:30:00Z",
+    "tools": [{ "vendor": "CycloneDX", "name": "cyclonedx-npm", "version": "1.19.4" }],
+    "component": { "bom-ref": "pkg:npm/demo-app@1.0.0", "type": "application", "name": "demo-app", "version": "1.0.0" }
+  },
+  "components": [
+    {
+      "bom-ref": "pkg:npm/lodash@4.17.20",
+      "type": "library",
+      "name": "lodash",
+      "version": "4.17.20",
+      "purl": "pkg:npm/lodash@4.17.20"
+    },
+    {
+      "bom-ref": "pkg:npm/left-pad@1.3.0",
+      "type": "library",
+      "name": "left-pad",
+      "version": "1.3.0",
+      "purl": "pkg:npm/left-pad@1.3.0"
+    },
+    {
+      "bom-ref": "pkg:npm/express@4.18.2",
+      "type": "library",
+      "name": "express",
+      "version": "4.18.2",
+      "scope": "required",
+      "purl": "pkg:npm/express@4.18.2",
+      "properties": [{ "name": "secops:transitive", "value": "false" }]
+    }
+  ],
+  "dependencies": [
+    { "ref": "", "dependsOn": ["pkg:npm/lodash@4.17.20", "pkg:npm/express@4.18.2"] },
+    { "ref": "pkg:npm/express@4.18.2", "dependsOn": [] }
+  ],
+  "vulnerabilities": [
+    {
+      "id": "GHSA-jq35-89cj-jx84",
+      "source": { "name": "GitHub Advisory Database", "url": "https://github.com/advisories/GHSA-jq35-89cj-jx84" },
+      "ratings": [{ "source": "https://nvd.nist.gov", "score": 8.1, "severity": "high" }],
+      "description": "Express open redirect in res.location() with protocol-relative URLs (synthetic fixture).",
+      "detail": "The upstream project fixed this issue; upgrade path documented: fixed in 4.19.2.",
+      "affects": [{ "ref": "pkg:npm/express@4.18.2" }]
+    },
+    {
+      "id": "GHSA-9c47-m6qq-7p4h",
+      "source": { "name": "OSV", "url": "https://osv.dev/vulnerability/ghsa-9c47-m6qq-7p4h" },
+      "ratings": [{ "source": "https://osv.dev", "score": 5.3, "severity": "moderate" }],
+      "description": "Prototype pollution in left-pad constructor length handling (synthetic fixture).",
+      "affects": [{ "ref": "pkg:npm/left-pad@1.3.0" }]
+    }
+  ]
+}

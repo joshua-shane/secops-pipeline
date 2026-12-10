@@ -1,0 +1,21 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    {
+      "name": "registry.local/app@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "digest": { "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" }
+    }
+  ],
+  "predicateType": "https://slsa.dev/provenance/v0.2",
+  "predicate": {
+    "builder": { "id": "https://github.com/joshua-shane/secops-pipeline-example-builder@v1" },
+    "buildType": "https://example.org/gha-build@v1",
+    "invocation": { "uri": "https://github.com/joshua-shane/secops-pipeline/actions/runs/0000000" }
+  },
+  "signer": "ci-attest@example.org",
+  "signature": {
+    "keyid": "REPLACE_ME_NOT_A_REAL_KEYID",
+    "sig": "REPLACE_ME_NOT_A_REAL_SIGNATURE"
+  },
+  "note": "Recorded example attestation envelope. Signature values are placeholders; verify with cosign, not with this file."
+}

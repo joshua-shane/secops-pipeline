@@ -1,0 +1,11 @@
+{
+  "tool": "secops-pipeline",
+  "reportVersion": 1,
+  "stage": "deps",
+  "toolName": "npm",
+  "status": "ok",
+  "scanned": 42,
+  "notes": ["npm audit --json, normalised by secops-pipeline run deps", "recorded 2026-12-01 on a clean lockfile"],
+  "findings": [],
+  "generatedAt": "2026-12-01T09:14:22.000Z"
+}

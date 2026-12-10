@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "defaults": { "failOn": "high" },
+  "rules": [
+    { "type": "fail-on-severity", "severity": "high" }
+  ]
+}

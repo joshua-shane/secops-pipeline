@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "metadata": {
+    "name": "demo-expired-allow",
+    "owner": "secops@example.org",
+    "notes": "Scenario C: the allow entry for CVE-2024-1234 expired on 2025-06-01. Expired exceptions are violations, not silence: exit 1 twice over (the finding is evaluated again AND the stale entry is reported)."
+  },
+  "rules": [
+    { "type": "fail-on-severity", "severity": "critical" },
+    {
+      "type": "allow",
+      "id": "CVE-2024-1234",
+      "reason": "waiting for upstream base-image rebuild, tracked in SEC-201",
+      "expires": "2025-06-01"
+    }
+  ]
+}

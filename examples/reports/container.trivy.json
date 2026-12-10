@@ -1,0 +1,51 @@
+{
+  "SchemaVersion": 2,
+  "CreatedAt": "2026-12-01T09:20:31.412Z",
+  "ArtifactName": "registry.local/app:1.2.3",
+  "ArtifactType": "container_image",
+  "Results": [
+    {
+      "Target": "registry.local/app:1.2.3",
+      "Type": "image",
+      "Vulnerabilities": [
+        {
+          "VulnerabilityID": "CVE-2024-1234",
+          "PkgID": "libssl3@3.0.2-1build1",
+          "PkgName": "libssl3",
+          "InstalledVersion": "3.0.2-1build1",
+          "FixedVersion": "3.0.8-1ubuntu0.4",
+          "Severity": "CRITICAL",
+          "Title": "Buffer overflow in X.509 name checking in OpenSSL",
+          "Description": "Recorded fixture. Synthetic advisory data, not a real vulnerability disclosure.",
+          "PkgPath": "/usr/lib/x86_64-linux-gnu/libssl.so.3"
+        },
+        {
+          "VulnerabilityID": "CVE-2023-9999",
+          "PkgID": "zlib1g@1.2.13.dfsg-1",
+          "PkgName": "zlib1g",
+          "InstalledVersion": "1.2.13.dfsg-1",
+          "FixedVersion": "1:1.2.13.dfsg-1.1",
+          "Severity": "HIGH",
+          "Title": "Heap buffer overflow in zlib minizip component",
+          "PkgPath": "/usr/lib/x86_64-linux-gnu/libz.so.1"
+        },
+        {
+          "VulnerabilityID": "CVE-2023-1111",
+          "PkgName": "busybox",
+          "InstalledVersion": "1.35.0-4ubuntu3",
+          "Severity": "LOW",
+          "Title": "BoGhita: CPU side channel in busybox mbedTLS AES",
+          "PkgPath": "/bin/busybox"
+        },
+        {
+          "VulnerabilityID": "CVE-2022-7777",
+          "PkgName": "curl",
+          "InstalledVersion": "7.88.1-10",
+          "Severity": "UNKNOWN",
+          "Title": "FTP response-card handling pointer use after free (no fix published)",
+          "PkgPath": "/usr/bin/curl"
+        }
+      ]
+    }
+  ]
+}

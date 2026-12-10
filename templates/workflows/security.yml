@@ -1,0 +1,34 @@
+# secops-pipeline caller workflow.
+#
+# Runs the reusable security pipeline on every pull request and every push to
+# the default branch. Set `container_image` to a reference your CI builds (see
+# the sbom/container jobs in security-reusable.yml) or leave it empty to have
+# the container stage report NOT-RUN — the policy decides whether that is
+# acceptable via a require-stages rule.
+name: Security
+
+"on":
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: secops-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  security:
+    uses: ./.github/workflows/security-reusable.yml
+    with:
+      policy_path: policy.json
+      baseline_path: ""
+      container_image: ""
+      allow_missing: false
+    permissions:
+      contents: read
+      security-events: write
+      pull-requests: write
+    secrets: inherit

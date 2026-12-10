@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "metadata": {
+    "name": "demo-delta",
+    "owner": "secops@example.org",
+    "notes": "Scenario D: gate on the DELTA against examples/baselines/inherited.baseline.json — inherited debt is tolerated, regressions are not. No baseline supplied => exit 2 (unmeasurable delta fails closed)."
+  },
+  "rules": [
+    { "type": "block-new-findings", "severity": "high", "maxNew": 0 }
+  ]
+}

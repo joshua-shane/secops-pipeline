@@ -1,0 +1,59 @@
+{
+  "name": "secops-pipeline",
+  "version": "0.1.0",
+  "description": "Reusable GitHub Actions security pipeline plus a local fail-closed policy gate. Evaluates SARIF, CycloneDX, Trivy and grype output against a delta-aware policy.json — the gate trusts tool output, never exit codes.",
+  "type": "module",
+  "bin": {
+    "secops-pipeline": "dist/cli.js"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "schema",
+    "templates",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node scripts/run-tests.mjs",
+    "docs:generate": "node dist/cli.js docs --write",
+    "docs:check": "node dist/cli.js docs --check",
+    "prepack": "npm run build",
+    "test:ci": "npm run build && node scripts/run-tests.mjs"
+  },
+  "keywords": [
+    "security",
+    "devsecops",
+    "github-actions",
+    "policy",
+    "sarif",
+    "cyclonedx",
+    "trivy",
+    "grype",
+    "dependency-audit",
+    "secret-scanning",
+    "sast",
+    "supply-chain",
+    "gate",
+    "ci"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/joshua-shane/secops-pipeline"
+  },
+  "bugs": {
+    "url": "https://github.com/joshua-shane/secops-pipeline/issues"
+  },
+  "homepage": "https://github.com/joshua-shane/secops-pipeline#readme",
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.0",
+    "@types/node": "^24.0.0"
+  }
+}

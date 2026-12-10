@@ -1,0 +1,152 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/joshua-shane/secops-pipeline/policy.schema.json",
+  "title": "secops-pipeline policy",
+  "description": "Pass/fail policy evaluated by secops-pipeline against normalised security tool output. All rule kinds are optional; defaults are fail-closed.",
+  "type": "object",
+  "required": ["version", "rules"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1,
+      "description": "Policy document format version. Only 1 is understood."
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "name": { "type": "string" },
+        "owner": { "type": "string" },
+        "notes": { "type": "string" }
+      }
+    },
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Ordered list of policy rules. Every rule type present in the list is evaluated; a violation of any rule fails the gate.",
+      "items": { "$ref": "#/definitions/rule" }
+    }
+  },
+  "definitions": {
+    "severity": {
+      "enum": ["critical", "high", "medium", "low", "info"]
+    },
+    "stage": {
+      "enum": ["secrets", "deps", "sast", "container", "iac", "policy"]
+    },
+    "rfc3339Date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}([T ][0-9]{2}:[0-9]{2}(:[0-9]{2})?([Zz]|[-+][0-9]{2}:?[0-9]{2})?)?$"
+    },
+    "rule": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "enum": [
+            "fail-on-severity",
+            "allow",
+            "require-stages",
+            "require-sbom",
+            "require-signed",
+            "max-findings",
+            "max-transitive-findings",
+            "block-new-findings",
+            "min-scanned"
+          ]
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "type": { "const": "fail-on-severity" },
+            "severity": { "$ref": "#/definitions/severity" }
+          },
+          "required": ["severity"],
+          "additionalProperties": false,
+          "description": "Fail when any non-allowed finding is at or above the given severity."
+        },
+        {
+          "properties": {
+            "type": { "const": "allow" },
+            "id": { "type": "string", "minLength": 1 },
+            "reason": { "type": "string", "minLength": 3 },
+            "expires": { "$ref": "#/definitions/rfc3339Date" },
+            "stage": { "$ref": "#/definitions/stage" }
+          },
+          "required": ["id", "reason", "expires"],
+          "additionalProperties": false,
+          "description": "Suppress a finding by id. Requires a reason and an expiry; an EXPIRED entry stops suppressing and itself becomes a violation."
+        },
+        {
+          "properties": {
+            "type": { "const": "require-stages" },
+            "stages": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/stage" } }
+          },
+          "required": ["stages"],
+          "additionalProperties": false,
+          "description": "The named stages must have produced an ok report. NOT-RUN/missing counts as violation."
+        },
+        {
+          "properties": {
+            "type": { "const": "require-sbom" },
+            "format": { "enum": ["any", "cyclonedx", "spdx"] }
+          },
+          "required": [],
+          "additionalProperties": false,
+          "description": "A parseable SBOM artifact must be present."
+        },
+        {
+          "properties": {
+            "type": { "const": "require-signed" },
+            "signer": { "type": "string", "minLength": 1 }
+          },
+          "required": [],
+          "additionalProperties": false,
+          "description": "A signed provenance/attestation artifact must be present with a verified-by tool."
+        },
+        {
+          "properties": {
+            "type": { "const": "max-findings" },
+            "severity": { "$ref": "#/definitions/severity" },
+            "max": { "type": "integer", "minimum": 0 },
+            "stage": { "$ref": "#/definitions/stage" }
+          },
+          "required": ["severity", "max"],
+          "additionalProperties": false,
+          "description": "Cap the number of non-allowed findings at the given severity (absolute count)."
+        },
+        {
+          "properties": {
+            "type": { "const": "max-transitive-findings" },
+            "severity": { "$ref": "#/definitions/severity" },
+            "max": { "type": "integer", "minimum": 0 }
+          },
+          "required": ["severity", "max"],
+          "additionalProperties": false,
+          "description": "Cap transitive (indirect) dependency findings at the given severity."
+        },
+        {
+          "properties": {
+            "type": { "const": "block-new-findings" },
+            "severity": { "$ref": "#/definitions/severity" },
+            "maxNew": { "type": "integer", "minimum": 0 }
+          },
+          "required": ["severity"],
+          "additionalProperties": false,
+          "description": "Gate on the DELTA against a baseline file: fail when more than maxNew findings at/above severity appear that were not in the baseline."
+        },
+        {
+          "properties": {
+            "type": { "const": "min-scanned" },
+            "stage": { "$ref": "#/definitions/stage" },
+            "min": { "type": "integer", "minimum": 0 }
+          },
+          "required": ["stage", "min"],
+          "additionalProperties": false,
+          "description": "The named stage must report it scanned at least min resources (catches a scanner pointed at the wrong path)."
+        }
+      ]
+    }
+  }
+}

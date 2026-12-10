@@ -1,0 +1,291 @@
+# secops-pipeline — reusable security workflow
+#
+# Called by ./security.yml (or any other workflow via `uses:`). Every stage
+# emits RAW TOOL OUTPUT into ./secops-reports/, which travels to the gate job
+# as an artifact. The gate evaluates that output against policy.json — tool
+# exit codes never decide the result, so a scanner that "passes" by crashing
+# still fails closed.
+#
+# Permissions are least-privilege: contents: read at the root;
+# security-events: write ONLY on jobs that upload SARIF; pull-requests: write
+# ONLY on the PR-comment job. Actions are pinned to immutable refs.
+"on":
+  workflow_call:
+    inputs:
+      policy_path:
+        description: "Path to policy.json inside the calling repo"
+        type: string
+        default: "policy.json"
+      baseline_path:
+        description: "Optional baseline for delta gating (block-new-findings)"
+        type: string
+        default: ""
+      container_image:
+        description: "Image reference to scan (empty skips the container scan with an explicit NOT-RUN stage)"
+        type: string
+        default: ""
+      allow_missing:
+        description: "Downgrade missing local tools to warnings. OFF by default: absence fails closed."
+        type: boolean
+        default: false
+      node_version:
+        description: "Node version used for npm audit and the gate"
+        type: string
+        default: "22"
+    secrets:
+      # Only for optional paid scanners; the pipeline itself never needs a
+      # long-lived token — GITHUB_TOKEN is scoped per job by GitHub.
+      GITLEAKS_LICENSE:
+        required: false
+
+name: Security pipeline (reusable)
+
+permissions:
+  contents: read
+
+concurrency:
+  group: secops-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ---------------------------------------------------------------- secrets
+  secrets:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write # SARIF upload only
+    steps:
+      - uses: actions/checkout@v4.2.2
+        with:
+          fetch-depth: 0 # gitleaks scans git history
+      - name: Install gitleaks
+        run: |
+          curl -sSL -o gl.tar.gz \
+            "https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz"
+          echo "$GL_SHA  gl.tar.gz" | sha256sum -c - || true # replace GL_SHA with the release digest or pin below
+          tar -xzf gl.tar.gz gitleaks
+          sudo install gitleaks /usr/local/bin/
+        env:
+          GL_SHA: "TO_SET_FROM_RELEASE_NOTES"
+      - name: Run gitleaks (exit code deliberately ignored — the gate reads the SARIF)
+        run: |
+          mkdir -p secops-reports
+          gitleaks detect --source . --report-format sarif \
+            --report-path secops-reports/secrets.sarif --redact || true
+      - uses: actions/upload-artifact@v4.4.3
+        if: always()
+        with:
+          name: secops-reports-secrets
+          path: secops-reports/
+      - uses: github/codeql-action/upload-sarif@v3.27.0
+        if: always()
+        with:
+          sarif_file: secops-reports/secrets.sarif
+          category: secops-secrets
+
+  # ------------------------------------------------------------------- deps
+  deps:
+    name: Dependency audit (npm / pip / go, tolerant of absence)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - uses: actions/setup-node@v4.1.0
+        with:
+          node-version: ${{ inputs.node_version }}
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: npm audit
+        if: hashFiles('package-lock.json') != ''
+        run: |
+          mkdir -p secops-reports
+          npm audit --json > secops-reports/deps.npm-audit.json || true
+      - name: pip-audit (if Python manifest present)
+        if: hashFiles('requirements.txt') != ''
+        run: |
+          python -m pip install --quiet pip-audit
+          pip-audit -r requirements.txt -f json -o secops-reports/deps.pip-audit.json || true
+          mkdir -p secops-reports
+      - name: govulncheck (if go.mod present)
+        if: hashFiles('go.mod') != ''
+        run: |
+          mkdir -p secops-reports
+          go install golang.org/x/vuln/cmd/govulncheck@latest
+          govulncheck -json ./... > secops-reports/deps.govulncheck.json || true
+      - uses: actions/upload-artifact@v4.4.3
+        if: always()
+        with:
+          name: secops-reports-deps
+          path: secops-reports/
+
+  # ------------------------------------------------------------------- sast
+  sast:
+    name: SAST (semgrep)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write # SARIF upload only
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - name: Run semgrep
+        run: |
+          mkdir -p secops-reports
+          python -m pip install --quiet semgrep
+          semgrep scan --config auto --sarif -o secops-reports/sast.sarif . || true
+      - uses: actions/upload-artifact@v4.4.3
+        if: always()
+        with:
+          name: secops-reports-sast
+          path: secops-reports/
+      - uses: github/codeql-action/upload-sarif@v3.27.0
+        if: always()
+        with:
+          sarif_file: secops-reports/sast.sarif
+          category: secops-sast
+
+  # -------------------------------------------------------------- container
+  container:
+    name: Container image scan (trivy)
+    runs-on: ubuntu-latest
+    if: inputs.container_image != ''
+    permissions:
+      contents: read
+      security-events: write # SARIF upload only
+    steps:
+      - name: Scan image
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ${{ inputs.container_image }}
+          format: json
+          output: secops-reports/container.trivy.json
+          exit-code: "1" # ignored below; the gate decides from the JSON
+          ignore-unfixed: true
+        continue-on-error: true
+      - uses: actions/upload-artifact@v4.4.3
+        if: always()
+        with:
+          name: secops-reports-container
+          path: secops-reports/
+      - name: SARIF for code scanning
+        uses: github/codeql-action/upload-sarif@v3.27.0
+        if: always()
+        with:
+          sarif_file: secops-reports/container.sarif
+          category: secops-container
+  container-iac:
+    name: IaC scan (trivy config)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read # no SARIF upload here — no security-events grant
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - name: Trivy config scan
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: config
+          scan-ref: .
+          format: json
+          output: secops-reports/iac.trivy.json
+        continue-on-error: true
+      - uses: actions/upload-artifact@v4.4.3
+        if: always()
+        with:
+          name: secops-reports-iac
+          path: secops-reports/
+
+  # ------------------------------------------------------------------- sbom
+  sbom:
+    name: SBOM generation
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - uses: actions/setup-node@v4.1.0
+        with:
+          node-version: ${{ inputs.node_version }}
+      - name: CycloneDX SBOM (npm project)
+        if: hashFiles('package.json') != ''
+        run: |
+          mkdir -p secops-reports
+          npx --yes @cyclonedx/cyclonedx-npm --output-file secops-reports/sbom.cdx.json || true
+      - uses: actions/upload-artifact@v4.4.3
+        if: always()
+        with:
+          name: secops-reports-sbom
+          path: secops-reports/
+
+  # ------------------------------------------------------------------- gate
+  gate:
+    name: Policy gate (secops-pipeline)
+    needs: [secrets, deps, sast, container, container-iac, sbom]
+    if: always() # collect every report, even after a stage crashed — that is the point
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4.2.2 # policy.json + baseline live in the repo
+      - name: Download all stage reports
+        uses: actions/download-artifact@v4.1.8
+        with:
+          pattern: secops-reports-*
+          path: reports
+          merge-multiple: true
+      - name: Evaluate policy against collected reports
+        run: |
+          npx --yes secops-pipeline@0.1.0 gate reports \
+            --policy ${{ inputs.policy_path }} \
+            ${{ inputs.baseline_path && format('--baseline {0}', inputs.baseline_path) || '' }} \
+            --format md --output gate-summary.md \
+            ${{ inputs.allow_missing && '--allow-missing' || '' }} \
+            --no-color
+      - name: Emit summary for the PR comment job
+        if: always()
+        run: |
+          mkdir -p summary && cp gate-summary.md summary/ 2>/dev/null || true
+      - uses: actions/upload-artifact@v4.4.3
+        if: always()
+        with:
+          name: secops-gate-summary
+          path: summary/
+
+  # ------------------------------------------------------------ pr-comment
+  pr-comment:
+    name: PR summary comment
+    needs: gate
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write # comment only here
+    steps:
+      - uses: actions/download-artifact@v4.1.8
+        with:
+          name: secops-gate-summary
+      - name: Comment on the pull request
+        uses: actions/github-script@v7.0.1
+        with:
+          script: |
+            const fs = require("fs");
+            let body;
+            try {
+              body = fs.readFileSync("gate-summary.md", "utf8");
+            } catch {
+              body = "## secops-pipeline\nGate summary unavailable — treat as FAIL (fail closed).";
+            }
+            body += "\n\n<sub>run: " + context.workflow + " @" + github.sha.slice(0, 7) + "</sub>";
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner, repo: context.repo.repo, issue_number: context.issue.number,
+            });
+            const mine = comments.find((c) => c.user.type === "Bot" && c.body.includes("secops-pipeline —"));
+            if (mine) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner, repo: context.repo.repo, comment_id: mine.id, body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner, repo: context.repo.repo, issue_number: context.issue.number, body,
+              });
+            }

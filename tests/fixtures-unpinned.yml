@@ -1,0 +1,12 @@
+name: defect fixture for tests
+"on":
+  push:
+concurrency:
+  group: g
+permissions:
+  contents: read
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout

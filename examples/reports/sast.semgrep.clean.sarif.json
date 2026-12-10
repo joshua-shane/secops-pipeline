@@ -1,0 +1,32 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "semgrep",
+          "version": "1.75.0",
+          "rules": [
+            { "id": "python.lang.best-practice.logging-usage", "defaultLevel": "note" },
+            { "id": "generic.hooks.no-debug-flag", "defaultLevel": "none" }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "python.lang.best-practice.logging-usage",
+          "level": "note",
+          "message": { "text": "Use logging instead of print in production code" },
+          "locations": [{ "physicalLocation": { "artifactLocation": { "uri": "src/report.py" }, "region": { "startLine": 8 } } }]
+        },
+        {
+          "ruleId": "generic.hooks.no-debug-flag",
+          "level": "none",
+          "message": { "text": "Debug flag left enabled in a hook config" },
+          "locations": [{ "physicalLocation": { "artifactLocation": { "uri": "hooks/pre.sh" } } }]
+        }
+      ]
+    }
+  ]
+}

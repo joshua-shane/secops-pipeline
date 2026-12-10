@@ -1,0 +1,64 @@
+{
+  "matches": [
+    {
+      "vulnerability": {
+        "id": "CVE-2024-21666",
+        "dataSource": "https://grype.anchore.io/example-feed",
+        "namespace": "alpine:distro:alpine@3.19",
+        "severity": "Critical",
+        "description": "runc process.cwd directory traversal allows container escape (synthetic fixture record).",
+        "fix": { "versions": [{ "type": "apk", "value": "1.1.12-r0" }], "state": "fixed" },
+        "urls": ["https://example.invalid/advisory/CVE-2024-21666"]
+      },
+      "artifact": {
+        "id": "8f2c1a0b7d4e3f21",
+        "name": "runc",
+        "version": "1.1.9",
+        "type": "apk",
+        "locations": [{ "path": "/lib/apk/db/installed" }]
+      }
+    },
+    {
+      "vulnerability": {
+        "id": "CVE-2022-42003",
+        "dataSource": "https://grype.anchore.io/example-feed",
+        "namespace": "java:known_exploited",
+        "severity": "High",
+        "description": "jackson-databind deep wrapper array nesting resource exhaustion (synthetic fixture record).",
+        "fix": { "versions": [{ "type": "java", "value": "2.13.4.2" }], "state": "fixed" },
+        "urls": []
+      },
+      "artifact": {
+        "id": "6c4a7f0e12b3497d",
+        "name": "com.fasterxml.jackson.core:jackson-databind",
+        "version": "2.13.3",
+        "type": "java-archive",
+        "locations": [{ "path": "app/lib/jackson-databind-2.13.3.jar" }]
+      }
+    },
+    {
+      "vulnerability": {
+        "id": "CVE-2023-45853",
+        "dataSource": "https://grype.anchore.io/example-feed",
+        "namespace": "alpine:distro:alpine@3.19",
+        "severity": "Medium",
+        "description": "MinIO Go SDK infinite loop via crafted response (synthetic fixture record).",
+        "fix": { "versions": [], "state": "unknown" },
+        "urls": []
+      },
+      "artifact": {
+        "id": "b1d2e3f405968778",
+        "name": "busybox",
+        "version": "1.36.1-r7",
+        "type": "apk",
+        "locations": [{ "path": "/lib/apk/db/installed" }]
+      }
+    }
+  ],
+  "descriptor": {
+    "name": "grype",
+    "version": "0.79.6",
+    "db": { "built": "2026-12-01T06:00:00Z", "schemaVersion": 5 }
+  },
+  "source": { "type": "image", "target": "registry.local/app:1.2.3", "metadata": { "userInput": "registry.local/app:1.2.3" } }
+}

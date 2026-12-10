@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "metadata": {
+    "name": "demo-strict",
+    "owner": "secops@example.org",
+    "notes": "Scenario B: blocks any high/critical finding and demands a CycloneDX SBOM. Violations must exit 1."
+  },
+  "rules": [
+    { "type": "fail-on-severity", "severity": "high" },
+    { "type": "require-sbom", "format": "cyclonedx" }
+  ]
+}

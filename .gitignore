@@ -1,0 +1,28 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.npm/
+*.tgz
+
+# Local state and environment
+.env
+.env.*
+!.env.example
+.cache/
+logs/
+*.log
+npm-debug.log*
+yarn-error.log*
+
+# Editor / OS noise
+.DS_Store
+.vscode-test/
+
+# Generated pipeline output (stage reports written by `secops-pipeline run`)
+secops-reports/
+*.sarif
+
+# Local scratch when exercising init against the bundled example repo
+examples/demo-repo/.secops-run-output/

@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "metadata": {
+    "name": "demo-pass",
+    "owner": "secops@example.org",
+    "notes": "Scenario A: a healthy repo should exit 0. Every required stage has an ok report, nothing at/above high, the deps stage proves it scanned resources, and a signed attestation is present."
+  },
+  "rules": [
+    { "type": "fail-on-severity", "severity": "high" },
+    { "type": "require-stages", "stages": ["secrets", "deps", "sast"] },
+    { "type": "require-signed" },
+    { "type": "min-scanned", "stage": "deps", "min": 1 },
+    {
+      "type": "allow",
+      "id": "GHSA-9c47-m6qq-7p4h",
+      "reason": "left-pad removal lands with the deps upgrade tracked in SEC-118; tolerated only until then",
+      "expires": "2027-01-15"
+    }
+  ]
+}

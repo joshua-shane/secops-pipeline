@@ -1,0 +1,60 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "semgrep",
+          "version": "1.75.0",
+          "informationUri": "https://semgrep.dev",
+          "rules": [
+            {
+              "id": "python.lang.security.audit.subprocess-shell-true.subprocess-shell-true",
+              "defaultLevel": "warning",
+              "properties": { "security-severity": "9.8", "categories": ["security"] }
+            },
+            {
+              "id": "python.lang.security.audit.hashing.insecure-md5-hash",
+              "defaultLevel": "note",
+              "properties": { "security-severity": "5.3" }
+            },
+            {
+              "id": "python.lang.best-practice.logging-usage",
+              "defaultLevel": "note"
+            },
+            {
+              "id": "python.lang.correctness.useless-eqeq.is-eq",
+              "defaultLevel": "none"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "python.lang.security.audit.subprocess-shell-true.subprocess-shell-true",
+          "level": "error",
+          "message": { "text": "subprocess call with shell=True approved: user input reaches a shell command, enabling command injection" },
+          "locations": [{ "physicalLocation": { "artifactLocation": { "uri": "src/report.py" }, "region": { "startLine": 42, "startColumn": 9 } } }]
+        },
+        {
+          "ruleId": "python.lang.security.audit.hashing.insecure-md5-hash",
+          "level": "warning",
+          "message": { "text": "Detected MD5 hash used for security-relevant digest; use SHA-256" },
+          "locations": [{ "physicalLocation": { "artifactLocation": { "uri": "src/cache.py" }, "region": { "startLine": 17 } } }]
+        },
+        {
+          "ruleId": "python.lang.best-practice.logging-usage",
+          "level": "note",
+          "message": { "text": "Use logging instead of print for audit-relevant output" },
+          "locations": [{ "physicalLocation": { "artifactLocation": { "uri": "src/report.py" }, "region": { "startLine": 8 } } }]
+        },
+        {
+          "ruleId": "python.lang.correctness.useless-eqeq.is-eq",
+          "message": { "text": "Expression 'x == x' is always True; did you mean 'is'?" },
+          "locations": [{ "physicalLocation": { "artifactLocation": { "uri": "src/report.py" }, "region": { "startLine": 91 } } }]
+        }
+      ]
+    }
+  ]
+}

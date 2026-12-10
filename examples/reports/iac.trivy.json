@@ -1,0 +1,36 @@
+{
+  "SchemaVersion": 2,
+  "CreatedAt": "2026-12-01T09:22:02.881Z",
+  "ArtifactName": ".",
+  "ArtifactType": "filesystem",
+  "Results": [
+    {
+      "Target": "infra/main.tf",
+      "Type": "terraform",
+      "Vulnerabilities": [],
+      "MisconfigSummary": [
+        {
+          "ID": "AVD-GCP-0006",
+          "Severity": "HIGH",
+          "Description": "Ensure that Cloud SM storage buckets have public access prevention enabled",
+          "Namespace": "terraform",
+          "Provider": "gcp"
+        },
+        {
+          "ID": "AVD-GCP-0007",
+          "Severity": "MEDIUM",
+          "Description": "Ensure of Bucket Loggings are enabled on storage buckets",
+          "Namespace": "terraform",
+          "Provider": "gcp"
+        },
+        {
+          "ID": "AVD-GCP-0059",
+          "Severity": "LOW",
+          "Description": "Ensure Cloud Functions have a minimum number of instances set",
+          "Namespace": "terraform",
+          "Provider": "gcp"
+        }
+      ]
+    }
+  ]
+}

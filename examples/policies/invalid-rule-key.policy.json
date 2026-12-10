@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "rules": [
+    { "type": "fail-on-severity", "severity": "high", "owner": "team-a" }
+  ]
+}
