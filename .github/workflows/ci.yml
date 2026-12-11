@@ -52,9 +52,18 @@ jobs:
             bash <(curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash) >/dev/null 2>&1 \
               && sudo install ./actionlint /usr/local/bin/ || echo "actionlint unavailable — built-in structural checks only"
           fi
+          # Lint the templates AS INSTALLED, not in templates/. security.yml
+          # declares `uses: ./.github/workflows/security-reusable.yml`, and
+          # actionlint resolves a reusable-workflow path against the repository
+          # root, so linting the source layout can never resolve it — it failed
+          # with "could not read reusable workflow file". init() places both
+          # files under .github/workflows, which is the shape consumers get, so
+          # this asserts the emitted artifact rather than the source file.
+          tmp="$(mktemp -d)"
+          node dist/cli.js init --dir "$tmp" >/dev/null
           node dist/cli.js lint-workflows --actionlint \
-            templates/workflows/security.yml \
-            templates/workflows/security-reusable.yml \
+            "$tmp/.github/workflows/security.yml" \
+            "$tmp/.github/workflows/security-reusable.yml" \
             .github/workflows/ci.yml
       - name: no credential-shaped literals anywhere in the repo
         run: node --test tests/credentials.test.js
