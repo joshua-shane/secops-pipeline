@@ -1,0 +1,9 @@
+# Normalize line endings so byte-level comparisons are platform-independent.
+# actions/checkout on windows-latest defaults to core.autocrlf=true, which rewrites
+# LF files to CRLF at checkout and breaks tests that compare bytes, hashes or
+# golden documents. Binary payloads must never be converted.
+* text=auto eol=lf
+*.wasm -text -diff
+*.png -text -diff
+*.jpg -text -diff
+*.gz -text -diff
