@@ -81,8 +81,11 @@ jobs:
           fail=0
           expect() {
             want="$1"; shift
-            "$@" >/tmp/expect-out 2>&1
-            got=$?
+            got=0
+            # Actions runs this as `bash -e`, so a bare failing command aborts the
+            # step before `got=$?` is read — an expected exit 1 killed the job.
+            # Attaching `|| got=$?` makes the command exempt from errexit.
+            "$@" >/tmp/expect-out 2>&1 || got=$?
             if [ "$got" != "$want" ]; then
               echo "FAIL: expected exit $want, got $got for: $*"
               cat /tmp/expect-out
