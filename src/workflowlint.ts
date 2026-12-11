@@ -150,13 +150,23 @@ export async function lintWorkflowFile(file: string): Promise<LintIssue[]> {
   return lintWorkflowText(text, file);
 }
 
+/**
+ * Build actionlint argv. Flags MUST precede paths: actionlint parses with Go's
+ * flag package, which stops at the first non-flag argument, so a trailing
+ * "-no-color" is opened as a file named "-no-color" and the run fails with an
+ * error unrelated to the workflows being linted.
+ */
+export function actionlintArgs(files: string[]): string[] {
+  return ["-no-color", ...files];
+}
+
 /** Try actionlint; report whether it was used so CI logs stay honest. */
 export function runActionlint(files: string[]): { used: boolean; output: string; exitCode: number } {
   const probe = spawnSync("actionlint", ["--version"], { encoding: "utf8" });
   if (probe.error || probe.status !== 0) {
     return { used: false, output: "actionlint not installed — structural checks only", exitCode: 0 };
   }
-  const run = spawnSync("actionlint", [...files, "-no-color"], { encoding: "utf8" });
+  const run = spawnSync("actionlint", actionlintArgs(files), { encoding: "utf8" });
   return {
     used: true,
     output: [run.stdout, run.stderr].filter(Boolean).join("\n"),
