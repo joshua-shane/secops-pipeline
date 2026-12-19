@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="130" viewBox="0 0 1200 130" role="img" aria-labelledby="t">
+  <title id="t">secops-pipeline — Joshua Shane</title>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset=".5" stop-color="#22d3ee"/><stop offset="1" stop-color="#d946ef"/></linearGradient>
+    <radialGradient id="b"><stop offset="0" stop-color="#6366f1" stop-opacity=".5"/><stop offset="1" stop-color="#6366f1" stop-opacity="0"/></radialGradient>
+    <filter id="s" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="26"/></filter>
+    <style>
+      text{font-family:-apple-system,'SF Pro Display',Inter,Helvetica,Arial,sans-serif}
+      .bg{fill:#f5f5f7}.eyebrow{fill:#6e6e73}.name{fill:#1d1d1f}.cat{fill:#6e6e73}
+      @media (prefers-color-scheme: dark){.bg{fill:#0a0a0f}.eyebrow{fill:#a1a1aa}.name{fill:#f5f5f7}.cat{fill:#a1a1aa}}
+      .d{transform-box:fill-box;transform-origin:center;animation:drift 20s ease-in-out infinite}
+      @keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(-40px,10px)}}
+      @media (prefers-reduced-motion: reduce){.d{animation:none}}
+    </style>
+  </defs>
+  <rect width="1200" height="130" rx="22" class="bg"/>
+  <circle class="d" cx="1080" cy="40" r="120" fill="url(#b)" filter="url(#s)"/>
+  <text class="eyebrow" x="56" y="46" font-size="14" letter-spacing="4">JOSHUA SHANE &#183; CYBERSECURITY &#215; FINTECH</text>
+  <text class="name" x="54" y="94" font-size="40" font-weight="600">secops-pipeline</text>
+  <text class="cat" x="56" y="118" font-size="15">DevSecOps · CI Gate</text>
+  <rect x="56" y="104" width="120" height="3" rx="1.5" fill="url(#g)"/>
+</svg>
