@@ -1,3 +1,5 @@
+<img src="assets/header.svg" width="100%" alt="secops-pipeline by Joshua Shane — Cybersecurity x Fintech"/>
+
 # secops-pipeline
 
 [![CI](https://github.com/joshua-shane/secops-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/joshua-shane/secops-pipeline/actions/workflows/ci.yml)
